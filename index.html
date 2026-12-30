@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A1420" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KAVACHIN" />
+  <title>KAVACHIN — Your Sacred Digital Shield</title>
+  <style>
+    :root {
+      --bg: #0A1420;
+      --bg-outer: #050A12;
+      --glass: rgba(13, 25, 40, 0.58);
+      --glass-strong: rgba(10, 20, 32, 0.80);
+      --glass-card: rgba(19, 34, 53, 0.56);
+      --cyan: #00D2C6;
+      --cyan-dim: rgba(0, 210, 198, 0.16);
+      --gold: #D4AF37;
+      --gold-dim: rgba(212, 175, 55, 0.18);
+      --text: #F1F5F9;
+      --muted: #B6C2D2;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-gold: rgba(212, 175, 55, 0.44);
+      --danger: #F87171;
+      --danger-dim: rgba(248, 113, 113, 0.18);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --wp-dim: 0.45;
+      --wp-blur: 0px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: var(--font);
+      overflow: hidden;
+    }
+
+    body { display: flex; align-items: center; justify-content: center; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; outline: none; }
+    .hidden { display: none !important; }
+
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      max-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(0, 210, 198, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 92%, rgba(212, 175, 55, 0.10) 0%, transparent 40%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      #app {
+        height: min(860px, 94vh);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      }
+    }
+
+    /* FULL-SCREEN WALLPAPER LAYER (WhatsApp-style) */
+    #wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(var(--wp-blur));
+      transform: scale(1.06);
+      transition: opacity 0.25s ease, filter 0.15s ease;
+      pointer-events: none;
+    }
+    #wallpaper-dim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(5, 10, 18, var(--wp-dim));
+      pointer-events: none;
+      transition: background 0.15s ease;
+    }
+
+    /* LOCK SCREEN */
+    #lock-screen {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 22px 20px;
+      overflow-y: auto;
+      user-select: none;
+    }
+    .lock-top {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+      width: 100%;
+    }
+    .mandala-watermark {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 210px;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .shield-wrap {
+      position: relative;
+      z-index: 1;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shield-ring {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 210, 198, 0.45);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .shield-ring-gold {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 175, 55, 0.40);
+      animation: pulse 4.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.06); opacity: 0.25; }
+    }
+    .logo-slot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .logo-slot-lock { width: 84px; height: 84px; border-radius: 18px; }
+    .logo-slot-header { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+    .logo-slot img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: inherit; }
+
+    .brand-title {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    }
+    .brand-tagline {
+      position: relative;
+      z-index: 1;
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 55, 0.85);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+    }
+    #lock-subtitle {
+      position: relative;
+      z-index: 1;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+    #lock-subtitle.error { color: #FCA5A5; }
+    #lock-subtitle.ok { color: var(--cyan); }
+
+    .pin-dots { display: flex; gap: 14px; margin-top: 14px; position: relative; z-index: 1; }
+    .pin-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.7); background: rgba(10, 20, 32, 0.45); transition: all 0.15s ease; }
+    .pin-dot.filled { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 210, 198, 0.85); transform: scale(1.12); }
+
+    .shake { animation: shake 0.35s ease-in-out; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+    #fingerprint-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(10, 20, 32, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(0, 210, 198, 0.68);
+      box-shadow: 0 0 24px rgba(0, 210, 198, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      margin: 4px 0;
+    }
+    #fingerprint-btn:active { transform: scale(0.92); }
+
+    .keypad { width: 100%; max-width: 264px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .key-btn {
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(13, 25, 40, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .key-btn:active { transform: scale(0.92); background: rgba(0, 210, 198, 0.28); border-color: var(--cyan); }
+    .key-btn.alt-cyan { color: var(--cyan); }
+
+    .lock-footer { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 8px; font-size: 11px; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+    .pin-hint-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(10, 20, 32, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* MAIN SHELL */
+    #main-shell { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .app-header {
+      padding: 12px 15px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--glass-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      flex-shrink: 0;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; }
+    .header-title { font-size: 17px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold); line-height: 1.1; }
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 210, 198, 0.42);
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+
+    .icon-btn {
+      width: 37px;
+      height: 37px;
+      border-radius: 12px;
+      background: var(--glass-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { color: var(--cyan); border-color: var(--cyan); }
+
+    main { flex: 1; overflow-y: auto; padding: 14px 15px 96px; scrollbar-width: none; }
+    main::-webkit-scrollbar { display: none; }
+
+    .search-box { position: relative; width: 100%; }
+    .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+    }
+    .search-input::placeholder { color: rgba(241, 245, 249, 0.6); }
+    .search-input:focus { outline: none; border-color: rgba(0, 210, 198, 0.78); }
+
+    .storage-warn {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.22);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-gold);
+      color: #FDE68A;
+      font-size: 10.5px;
+      text-align: center;
+    }
+
+    .intruder-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(127, 29, 29, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .intruder-banner-text { font-size: 12px; font-weight: 700; color: #FECACA; }
+    .intruder-banner-sub { font-size: 10.5px; color: #FDE68A; margin-top: 2px; }
+    .intruder-banner-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.28);
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #FEE2E2;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; gap: 10px; }
+    .sec-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); text-shadow: 0 1px 4px rgba(0,0,0,0.7); white-space: nowrap; }
+    .sec-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212, 175, 55, 0.58), transparent); }
+    .count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cat-pill.active { background: rgba(0, 210, 198, 0.25); border-color: var(--cyan); color: #5EEAD4; }
+    .album-pill {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .album-pill.active { background: rgba(212, 175, 55, 0.28); border-color: var(--gold); color: #FDE68A; }
+
+    /* GLASSMORPHIC VAULT CARDS */
+    .vault-list { display: flex; flex-direction: column; gap: 11px; }
+    .vault-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    .vault-card.pinned { border-color: rgba(212, 175, 55, 0.62); }
+    .card-top { display: flex; gap: 11px; align-items: flex-start; }
+    .cat-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(10, 20, 32, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      font-size: 18px;
+    }
+    .card-body { flex: 1; min-width: 0; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .star-btn { font-size: 16px; line-height: 1; padding: 3px 5px; border-radius: 8px; color: var(--muted); flex-shrink: 0; }
+    .star-btn.active { color: var(--gold); }
+    .card-tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(10, 20, 32, 0.55); color: var(--text); border: 1px solid var(--border); flex-shrink: 0; }
+    .card-user { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-secret { margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--muted); word-break: break-all; }
+    .card-secret.revealed { color: #5EEAD4; }
+    .card-note { margin-top: 4px; font-size: 11px; color: #FDE68A; font-style: italic; }
+    .note-meta { margin-top: 3px; font-size: 10.5px; color: #FDE68A; opacity: 0.92; }
+    .note-snippet { margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .note-snippet.revealed { color: #5EEAD4; }
+    .card-actions { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .act-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(10, 20, 32, 0.58);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .act-btn:active { border-color: var(--cyan); color: var(--cyan); }
+    .act-btn.del:active { border-color: var(--danger); color: var(--danger); }
+
+    /* PHOTOS & TOOLBARS */
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; gap: 8px; }
+    .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
+    .photo-tile { position: relative; aspect-ratio: 1 / 1; border-radius: 13px; overflow: hidden; background: var(--glass); border: 1px solid var(--border); padding: 0; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-caption { position: absolute; inset: auto 0 0 0; padding: 14px 6px 5px; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent); font-size: 10px; font-weight: 500; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* BUTTONS */
+    .primary-btn { padding: 9px 14px; border-radius: 12px; background: var(--cyan); color: #062126; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 0 18px rgba(0, 210, 198, 0.34); }
+    .primary-btn:active { transform: scale(0.96); }
+    .primary-btn.full { width: 100%; padding: 13px; font-size: 14px; border-radius: 14px; }
+    .outline-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .danger-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(127, 29, 29, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #FECACA;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .empty-box {
+      padding: 30px 16px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      color: var(--text);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* PANELS */
+    .panel-title { font-size: 18px; font-weight: 700; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
+    .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.65); }
+    .card-box {
+      margin-top: 12px;
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+    .card-box.gold { border-color: var(--border-gold); }
+    .gen-output-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #gen-output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16.5px; font-weight: 600; color: #5EEAD4; word-break: break-all; }
+    .range-input { width: 100%; accent-color: var(--cyan); height: 6px; margin-top: 8px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 13.5px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--cyan); }
+    .input-inline { flex: 1; padding: 10px 12px; border-radius: 12px; background: rgba(10, 20, 32, 0.65); border: 1px solid var(--border); font-size: 13.5px; color: var(--text); }
+    .guide-list { margin-top: 8px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .guide-list li strong { color: var(--text); }
+
+    /* FAB & NAV */
+    #fab-add {
+      position: absolute;
+      right: 18px;
+      bottom: 78px;
+      z-index: 15;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #062126;
+      box-shadow: 0 0 22px rgba(0, 210, 198, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #fab-add:active { transform: scale(0.92); }
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 15;
+    }
+    .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .nav-tab.active { color: var(--cyan); }
+
+    /* MODALS (All top-level children of body, z-index: 9999) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex !important; opacity: 1 !important; pointer-events: auto !important; }
+    @media (min-width: 520px) { .modal-overlay { align-items: center; padding: 16px; } }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: rgba(10, 20, 32, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 18px;
+    }
+    @media (min-width: 520px) { .modal-sheet { border-radius: 24px; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 16px; font-weight: 700; color: var(--gold); }
+
+    .mode-switch-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; background: rgba(19, 34, 53, 0.8); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .mode-btn { padding: 8px 4px; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .mode-btn.active { background: var(--cyan); color: #062126; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(19, 34, 53, 0.85); border: 1px solid var(--border); font-size: 13.5px; color: var(--text); }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: rgba(0, 210, 198, 0.75); }
+    .secret-row { display: flex; gap: 8px; }
+    .inline-gen-btn { padding: 0 12px; border-radius: 12px; background: var(--cyan-dim); border: 1px solid rgba(0, 210, 198, 0.55); color: var(--cyan); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px 12px; border-radius: 14px; background: rgba(19, 34, 53, 0.75); border: 2px dashed rgba(0, 210, 198, 0.45); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center; }
+    .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preview-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    /* INTRUDER LOGS */
+    .intruder-log-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .intruder-log-item { display: flex; gap: 11px; padding: 10px; border-radius: var(--radius-md); background: rgba(19, 34, 53, 0.8); border: 1px solid rgba(248, 113, 113, 0.35); align-items: center; }
+    .intruder-thumb { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; background: var(--bg); border: 1px solid var(--border-gold); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 700; }
+    .intruder-meta { flex: 1; min-width: 0; }
+    .intruder-pin { font-size: 12.5px; font-weight: 700; color: #FCA5A5; }
+    .intruder-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .intruder-note { font-size: 10.5px; color: var(--gold); margin-top: 3px; }
+
+    /* LIGHTBOX */
+    #lightbox-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.96); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+    .lightbox-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 12px 0; }
+    #lightbox-img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; transition: transform 0.2s ease; }
+    #lightbox-img.zoomed { transform: scale(1.65); }
+    .lightbox-actions { display: flex; justify-content: center; gap: 10px; padding-bottom: 6px; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 10001;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(10, 20, 32, 0.92);
+      border: 1px solid rgba(0, 210, 198, 0.72);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- FULL-SCREEN CUSTOM WALLPAPER LAYER -->
+    <div id="wallpaper-layer"></div>
+    <div id="wallpaper-dim"></div>
+
+    <!-- LOCK SCREEN -->
+    <section id="lock-screen">
+      <div class="lock-top">
+        <!-- Subtle faint geometric lotus/mandala watermark -->
+        <svg class="mandala-watermark" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <g stroke="#D4AF37" stroke-width="1">
+            <circle cx="100" cy="100" r="88" stroke-dasharray="4 4"/>
+            <circle cx="100" cy="100" r="68"/>
+            <polygon points="100,12 122,58 172,58 134,90 148,140 100,112 52,140 66,90 28,58 78,58"/>
+            <polygon points="100,188 122,142 172,142 134,110 148,60 100,88 52,60 66,110 28,142 78,142"/>
+            <polygon points="100,26 164,63 164,137 100,174 36,137 36,63"/>
+          </g>
+        </svg>
+
+        <div class="shield-wrap">
+          <div class="shield-ring"></div>
+          <div class="shield-ring-gold"></div>
+          <div id="lock-logo-slot" class="logo-slot logo-slot-lock"></div>
+        </div>
+        <h1 class="brand-title">KAVACHIN</h1>
+        <div class="brand-tagline">YOUR SACRED DIGITAL SHIELD</div>
+        <p id="lock-subtitle">Touch to Unlock</p>
+        <div id="pin-dots" class="pin-dots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+      </div>
+
+      <button id="fingerprint-btn" type="button" aria-label="Unlock with fingerprint">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+          <path d="M2 12a10 10 0 0 1 18-6"/>
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        </svg>
+      </button>
+
+      <div class="keypad">
+        <button class="key-btn" type="button" data-key="1">1</button>
+        <button class="key-btn" type="button" data-key="2">2</button>
+        <button class="key-btn" type="button" data-key="3">3</button>
+        <button class="key-btn" type="button" data-key="4">4</button>
+        <button class="key-btn" type="button" data-key="5">5</button>
+        <button class="key-btn" type="button" data-key="6">6</button>
+        <button class="key-btn" type="button" data-key="7">7</button>
+        <button class="key-btn" type="button" data-key="8">8</button>
+        <button class="key-btn" type="button" data-key="9">9</button>
+        <button id="pin-backspace" class="key-btn" type="button" aria-label="Delete digit">⌫</button>
+        <button class="key-btn" type="button" data-key="0">0</button>
+        <button id="pin-fp-alt" class="key-btn alt-cyan" type="button" aria-label="Biometric Unlock">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M2 12a10 10 0 0 1 18-6"/>
+            <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lock-footer">
+        <span class="pin-hint-pill">Real: <span id="demo-pin-label">1234</span> • Decoy: <span id="demo-decoy-label">9999</span></span>
+        <span>Offline Encrypted • Universal Protection</span>
+      </div>
+    </section>
+
+    <!-- MAIN APP SHELL -->
+    <div id="main-shell" class="hidden">
+      <header class="app-header">
+        <div class="header-brand">
+          <div id="header-logo-slot" class="logo-slot logo-slot-header"></div>
+          <div>
+            <div class="header-title">KAVACHIN</div>
+            <div class="offline-badge"><span class="badge-dot"></span><span id="header-badge-text">Offline &amp; Encrypted</span></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label for="quick-wp-input" class="icon-btn" title="Change Wallpaper" style="cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </label>
+          <input id="quick-wp-input" type="file" accept="image/*" class="hidden" />
+          <button id="header-lock-btn" class="icon-btn" type="button" title="Lock App Now">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- TAB 1: VAULT -->
+        <section id="tab-vault">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search-input" class="search-input" type="text" placeholder="Search passwords, PDFs, notes..." />
+          </div>
+
+          <div id="storage-mode-banner" class="storage-warn hidden">
+            Sandbox Mode: Using in-memory storage (browser storage blocked).
+          </div>
+
+          <div id="intruder-alert-banner" class="intruder-banner hidden">
+            <div>
+              <div class="intruder-banner-text">Intruder Alert Detected</div>
+              <div id="intruder-banner-sub" class="intruder-banner-sub">Unread failed unlock attempt</div>
+            </div>
+            <button id="view-intruder-banner-btn" class="intruder-banner-btn" type="button">View Logs</button>
+          </div>
+
+          <div class="sec-head">
+            <span class="sec-label">Categories</span>
+            <span class="sec-line"></span>
+          </div>
+          <div id="category-row" class="cat-row"></div>
+
+          <!-- Secret Notes Toolbar -->
+          <div id="notes-toolbar" class="toolbar-row hidden">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="sec-label">Secret Notes</span>
+              <span id="notes-count" class="count-pill">0</span>
+            </div>
+            <button id="notes-add-btn" class="primary-btn" type="button">+ New Note</button>
+          </div>
+
+          <!-- Entries List -->
+          <div id="vault-list-wrap">
+            <div class="sec-head">
+              <span class="sec-label">Main Vault</span>
+              <span id="vault-count" class="count-pill">0 Items</span>
+              <span class="sec-line"></span>
+            </div>
+            <div id="vault-list" class="vault-list"></div>
+            <div id="vault-empty" class="empty-box hidden">
+              No entries found.<br />
+              <button id="empty-add-btn" class="primary-btn" type="button" style="margin-top:12px;">+ Add Entry</button>
+            </div>
+          </div>
+
+          <!-- Private Photos -->
+          <div id="photos-wrap" class="hidden">
+            <div class="toolbar-row">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="sec-label">Private Photos</span>
+                <span id="photos-count" class="count-pill">0</span>
+              </div>
+              <button id="gallery-add-btn" class="primary-btn" type="button">+ Add Photo</button>
+            </div>
+            <div id="album-row" class="cat-row"></div>
+            <div id="photos-grid" class="photos-grid"></div>
+            <div id="photos-empty" class="empty-box hidden">No photos in this album yet.</div>
+          </div>
+        </section>
+
+        <!-- TAB 2: GENERATOR -->
+        <section id="tab-generator" class="hidden">
+          <h2 class="panel-title">Password Generator</h2>
+          <p class="panel-sub">Create strong unique passwords completely offline.</p>
+          <div class="card-box gold">
+            <div class="gen-output-row">
+              <span id="gen-output">Kavach#2026!</span>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button id="gen-copy-btn" class="icon-btn" type="button" title="Copy" style="width:auto;padding:0 10px;font-size:11px;font-weight:700;">Copy</button>
+                <button id="gen-refresh-btn" class="icon-btn" type="button" title="Regenerate">↻</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;">
+              <span style="font-size:12px;color:var(--muted);">Strength: <strong id="gen-strength" style="color:var(--cyan);">Very Strong</strong></span>
+              <button id="gen-use-btn" class="primary-btn" type="button">Use in New Entry</button>
+            </div>
+          </div>
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13.5px;font-weight:600;">Password Length</span>
+              <span id="gen-len-val" class="count-pill" style="color:var(--cyan);font-size:13px;">16</span>
+            </div>
+            <input id="gen-len" class="range-input" type="range" min="8" max="32" value="16" />
+          </div>
+          <div class="card-box">
+            <label class="toggle-row"><span>Uppercase (A–Z)</span><input id="gen-upper" type="checkbox" checked /></label>
+            <label class="toggle-row"><span>Lowercase (a–z)</span><input id="gen-lower" type="checkbox" checked /></label>
+            <label class="toggle-row"><span>Numbers (0–9)</span><input id="gen-num" type="checkbox" checked /></label>
+            <label class="toggle-row"><span>Symbols (!@#$%)</span><input id="gen-sym" type="checkbox" checked /></label>
+          </div>
+        </section>
+
+        <!-- TAB 3: BACKUP -->
+        <section id="tab-backup" class="hidden">
+          <h2 class="panel-title">Backup &amp; Restore</h2>
+          <p class="panel-sub">Export or restore your offline vault entries as JSON.</p>
+          <div class="card-box gold" style="text-align:center;">
+            <p style="font-size:14px;font-weight:700;margin-bottom:6px;">Local Vault Snapshot</p>
+            <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+              Exports all entries, notes, and settings. Private photos remain stored locally inside IndexedDB.
+            </p>
+            <button id="export-btn" class="primary-btn full" type="button">Export JSON Backup</button>
+            <label class="outline-btn" for="import-backup-input">Import / Restore JSON Backup</label>
+            <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Saved Entries &amp; Notes</div>
+              <div style="font-size:11.5px;color:var(--muted);">Logins, PDFs &amp; Secret Notes</div>
+            </div>
+            <span id="backup-count" style="font-size:22px;font-weight:700;color:var(--gold);">0</span>
+          </div>
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Private Photos</div>
+              <div style="font-size:11.5px;color:var(--muted);">Stored locally in albums</div>
+            </div>
+            <span id="backup-photo-count" style="font-size:22px;font-weight:700;color:var(--cyan);">0</span>
+          </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS -->
+        <section id="tab-settings" class="hidden">
+          <h2 class="panel-title">Settings</h2>
+          <p class="panel-sub">Logo, wallpaper, PINs, auto-lock &amp; phone install guide.</p>
+
+          <!-- INSTALL ON PHONE GUIDE -->
+          <div class="card-box gold">
+            <div style="font-size:14.5px;font-weight:700;color:var(--gold);">Install on Phone Guide</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Add KAVACHIN to your home screen like a native app with the gold shield icon:</div>
+            <ol class="guide-list">
+              <li><strong>Android (Chrome):</strong> Open this file or hosted link in Chrome → tap the <strong>⋮ (3 dots)</strong> menu → tap <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+              <li><strong>iPhone (Safari):</strong> Open in Safari → tap the <strong>Share</strong> icon → scroll down and tap <strong>Add to Home Screen</strong>.</li>
+              <li><strong>Offline Tip:</strong> Save <code>kavachin.html</code> in your phone's Files app so you can open it anytime without internet.</li>
+            </ol>
+          </div>
+
+          <!-- CUSTOM LOGO PNG -->
+          <div class="card-box">
+            <div style="font-size:14px;font-weight:700;color:var(--text);">App Logo Icon</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Uses the built-in KAVACHIN gold shield &amp; cyan padlock SVG by default, or upload your downloaded logo PNG.</div>
+            <label class="primary-btn full" for="custom-logo-input" style="margin-top:10px;cursor:pointer;">Upload Exact Logo PNG</label>
+            <input id="custom-logo-input" type="file" accept="image/*" class="hidden" />
+            <button id="reset-logo-btn" class="outline-btn" type="button">Reset to Default SVG Logo</button>
+          </div>
+
+          <!-- CUSTOM WALLPAPER -->
+          <div class="card-box">
+            <div style="font-size:14px;font-weight:700;color:var(--gold);">Custom Wallpaper</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Set your own full-screen background behind glassmorphic cards.</div>
+            <label class="primary-btn full" for="settings-wp-input" style="margin-top:11px;cursor:pointer;">Choose Wallpaper from Gallery</label>
+            <input id="settings-wp-input" type="file" accept="image/*" class="hidden" />
+            <div style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Darkness / Dim</span><span id="wp-dim-val" style="color:var(--cyan);font-weight:700;">45%</span></div>
+              <input id="wp-dim-slider" class="range-input" type="range" min="0" max="90" value="45" />
+            </div>
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Background Blur</span><span id="wp-blur-val" style="color:var(--cyan);font-weight:700;">0px</span></div>
+              <input id="wp-blur-slider" class="range-input" type="range" min="0" max="16" value="0" />
+            </div>
+            <div style="margin-top:8px;">
+              <label class="toggle-row" style="font-size:12.5px;"><span>Show on Lock Screen</span><input id="wp-on-lock" type="checkbox" checked /></label>
+              <label class="toggle-row" style="font-size:12.5px;"><span>Show on Home Vault</span><input id="wp-on-home" type="checkbox" checked /></label>
+            </div>
+            <button id="wp-reset-btn" class="outline-btn" type="button">Reset Wallpaper to Default</button>
+          </div>
+
+          <div class="card-box">
+            <div style="font-size:14px;font-weight:600;">Real Master PIN (4 Digits)</div>
+            <div class="secret-row" style="margin-top:8px;">
+              <input id="new-pin-input" class="input-inline" type="password" inputmode="numeric" maxlength="4" placeholder="Default: 1234" />
+              <button id="save-pin-btn" class="inline-gen-btn" type="button">Update</button>
+            </div>
+          </div>
+          <div class="card-box">
+            <div style="font-size:14px;font-weight:600;">Fake / Decoy PIN (4 Digits)</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Opens Standard Vault with 2 dummy entries and 0 photos.</div>
+            <div class="secret-row" style="margin-top:8px;">
+              <input id="new-decoy-input" class="input-inline" type="password" inputmode="numeric" maxlength="4" placeholder="Default: 9999" />
+              <button id="save-decoy-btn" class="inline-gen-btn" type="button">Update</button>
+            </div>
+          </div>
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;font-weight:600;">Auto-Lock Timer</span>
+              <span id="autolock-status" class="count-pill" style="color:var(--cyan);">Off</span>
+            </div>
+            <select id="autolock-select" style="width:100%;margin-top:9px;padding:10px 12px;border-radius:12px;background:rgba(10,20,32,0.7);border:1px solid var(--border);color:var(--text);">
+              <option value="0">Off</option>
+              <option value="30">30 seconds</option>
+              <option value="60">1 minute</option>
+              <option value="120">2 minutes</option>
+            </select>
+          </div>
+          <div class="card-box">
+            <label class="toggle-row" style="border:none;padding:0 0 8px;">
+              <div>
+                <div style="font-size:14px;font-weight:600;">Intruder Selfie &amp; Alerts</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">Captures selfie on every 3rd wrong PIN</div>
+              </div>
+              <input id="intruder-toggle" type="checkbox" checked />
+            </label>
+            <button id="test-camera-btn" class="outline-btn" type="button">Test Camera Permission</button>
+            <button id="open-intruder-logs-btn" class="primary-btn full" type="button" style="margin-top:10px;">
+              View Intruder Logs (<span id="settings-intruder-count">0</span>)
+            </button>
+          </div>
+          <button id="settings-lock-btn" class="danger-btn" type="button">Lock App Now</button>
+          <button id="clear-photos-btn" class="outline-btn" type="button">Clear All Stored Photos</button>
+        </section>
+      </main>
+
+      <!-- FAB -->
+      <button id="fab-add" type="button" aria-label="Add new item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav">
+        <button class="nav-tab active" data-tab="vault" type="button"><span>Vault</span></button>
+        <button class="nav-tab" data-tab="generator" type="button"><span>Generator</span></button>
+        <button class="nav-tab" data-tab="backup" type="button"><span>Backup</span></button>
+        <button class="nav-tab" data-tab="settings" type="button"><span>Settings</span></button>
+      </nav>
+    </div>
+
+    <video id="intruder-video" autoplay playsinline muted class="hidden"></video>
+    <canvas id="intruder-canvas" class="hidden"></canvas>
+  </div>
+
+  <!-- ADD MODAL -->
+  <div id="add-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Add to Kavachin</h3>
+        <button id="close-modal-btn" class="icon-btn" type="button" style="width:34px;height:34px;">✕</button>
+      </div>
+      <div class="mode-switch-3">
+        <button id="mode-entry-btn" class="mode-btn active" type="button">Login / PDF</button>
+        <button id="mode-note-btn" class="mode-btn" type="button">Secret Note</button>
+        <button id="mode-photo-btn" class="mode-btn" type="button">Photo</button>
+      </div>
+      <form id="entry-form">
+        <div class="field"><label>Category</label><select id="entry-category"><option value="Logins">Logins</option><option value="Locked PDFs">Locked PDFs</option></select></div>
+        <div class="field"><label>Title *</label><input id="entry-title" type="text" required placeholder="e.g., SBI Statement PDF or Gmail" /></div>
+        <div class="field"><label>Username / File Name</label><input id="entry-username" type="text" placeholder="e.g., user@gmail.com" /></div>
+        <div class="field"><label>Password / Hint *</label><div class="secret-row"><input id="entry-secret" type="text" required placeholder="Enter password or hint" /><button id="inline-gen-btn" class="inline-gen-btn" type="button">Generate</button></div></div>
+        <label class="toggle-row" style="border:none;padding:4px 0 10px;font-size:12.5px;"><span>★ Pin to Top (Favorite)</span><input id="entry-fav" type="checkbox" /></label>
+        <div class="field"><label>Note (Optional)</label><textarea id="entry-note" rows="2" placeholder="Optional hint"></textarea></div>
+        <button class="primary-btn full" type="submit">Save Securely</button>
+      </form>
+      <form id="note-form" class="hidden">
+        <div class="field"><label>Note Title / File Name *</label><input id="note-title-input" type="text" required placeholder="e.g., Personal Diary" /></div>
+        <div class="field"><label>Secret Note Content *</label><textarea id="note-content-input" rows="7" required placeholder="Write your private multi-line note here..."></textarea></div>
+        <label class="toggle-row" style="border:none;padding:4px 0 12px;font-size:12.5px;"><span>★ Pin to Top (Favorite)</span><input id="note-fav-input" type="checkbox" /></label>
+        <button class="primary-btn full" type="submit">Save Secret Note</button>
+      </form>
+      <form id="photo-form" class="hidden">
+        <div class="field"><label>Select Album</label><select id="photo-album-select"><option value="Documents / IDs">Documents / IDs</option><option value="Personal">Personal</option><option value="Screenshots">Screenshots</option></select></div>
+        <div class="field">
+          <label>Choose Photos *</label>
+          <label class="dropzone" for="modal-photo-input">Tap to select one or multiple images<br /><span style="font-size:10.5px;color:var(--muted);font-weight:400;">Direct offline storage • No password required</span></label>
+          <input id="modal-photo-input" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <div id="modal-photo-previews" class="preview-grid hidden"></div>
+        <div class="field"><label>Caption / Title (Optional)</label><input id="photo-title-input" type="text" placeholder="e.g., PAN Card Photo" /></div>
+        <button class="primary-btn full" type="submit">Save Photo(s) to Album</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- INTRUDER LOGS MODAL -->
+  <div id="intruder-logs-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Intruder Logs</h3>
+        <button id="close-intruder-modal-btn" class="icon-btn" type="button" style="width:34px;height:34px;">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button id="mark-logs-read-btn" class="outline-btn" type="button" style="margin-top:0;">Mark as Read</button>
+        <button id="clear-intruder-logs-btn" class="danger-btn" type="button" style="margin-top:0;">Clear Logs</button>
+      </div>
+      <div id="intruder-log-list" class="intruder-log-list"></div>
+      <div id="intruder-empty" class="empty-box hidden">No intruder attempts recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- NOTE EDITOR MODAL -->
+  <div id="note-editor-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Edit Secret Note</h3>
+        <button id="close-note-editor-btn" class="icon-btn" type="button" style="width:34px;height:34px;">✕</button>
+      </div>
+      <form id="edit-note-form">
+        <div class="field"><label>Note Title / File Name *</label><input id="edit-note-title" type="text" required /></div>
+        <div class="field"><label>Secret Text *</label><textarea id="edit-note-content" rows="8" required></textarea></div>
+        <label class="toggle-row" style="border:none;padding:4px 0 12px;font-size:12.5px;"><span>★ Pin to Top (Favorite)</span><input id="edit-note-fav" type="checkbox" /></label>
+        <div id="edit-note-updated" class="note-meta" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="edit-note-copy-btn" class="outline-btn" type="button" style="margin-top:0;">Copy Text</button>
+          <button class="primary-btn full" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RENAME NOTE MODAL -->
+  <div id="rename-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Rename Note File</h3>
+        <button id="close-rename-modal-btn" class="icon-btn" type="button" style="width:34px;height:34px;">✕</button>
+      </div>
+      <form id="rename-note-form">
+        <div class="field"><label>New Note Title / File Name *</label><input id="rename-note-input" type="text" required /></div>
+        <button class="primary-btn full" type="submit">Save New Name</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox-modal" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="min-width:0;">
+        <div id="lightbox-title" style="font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;"><span id="lightbox-album" style="color:var(--gold);"></span> • <span id="lightbox-date"></span></div>
+      </div>
+      <button id="lightbox-close-btn" class="icon-btn" type="button" style="width:36px;height:36px;">✕</button>
+    </div>
+    <div class="lightbox-body"><img id="lightbox-img" src="" alt="Private photo" /></div>
+    <div class="lightbox-actions">
+      <button id="lightbox-zoom-btn" class="act-btn" type="button" style="padding:10px 16px;">Zoom</button>
+      <button id="lightbox-download-btn" class="act-btn" type="button" style="padding:10px 16px;">Download</button>
+      <button id="lightbox-delete-btn" class="act-btn del" type="button" style="padding:10px 16px;">Delete</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // EXACT KAVACHIN LOGO SVG (Universal Geometric Gold Shield + Lotus Filigree + Glowing Cyan Hexagon + Golden Padlock)
+      function buildKavachinLogoSvg(uid) {
+        const g1 = 'goldGrad_' + uid;
+        const g2 = 'goldDark_' + uid;
+        const c1 = 'cyanGlow_' + uid;
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<defs>' +
+            '<linearGradient id="' + g1 + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#F7E28B"/>' +
+              '<stop offset="45%" stop-color="#D4AF37"/>' +
+              '<stop offset="100%" stop-color="#8A6716"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + g2 + '" x1="0%" y1="100%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#6B4D0E"/>' +
+              '<stop offset="50%" stop-color="#D4AF37"/>' +
+              '<stop offset="100%" stop-color="#FCE79B"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="' + c1 + '" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="#00D2C6" stop-opacity="0.72"/>' +
+              '<stop offset="55%" stop-color="#00D2C6" stop-opacity="0.22"/>' +
+              '<stop offset="100%" stop-color="#00D2C6" stop-opacity="0"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          /* Outer beveled antique gold shield */
+          '<path d="M60 7 L104 23 V58 C104 85 85 104 60 114 C35 104 16 85 16 58 V23 Z" fill="#0B1624" stroke="url(#' + g1 + ')" stroke-width="4.5" stroke-linejoin="round"/>' +
+          /* Inner shield rim */
+          '<path d="M60 14 L97 27.5 V57 C97 80 81 96.5 60 105.5 C39 96.5 23 80 23 57 V27.5 Z" fill="#0E1B2B" stroke="url(#' + g2 + ')" stroke-width="1.6"/>' +
+          /* Diamond corner accents (top, lower sides, bottom) */
+          '<polygon points="60,3 65.5,9.5 60,16 54.5,9.5" fill="url(#' + g1 + ')" stroke="#0A1420" stroke-width="0.9"/>' +
+          '<polygon points="60,106 65,112 60,118 55,112" fill="url(#' + g1 + ')" stroke="#0A1420" stroke-width="0.9"/>' +
+          '<polygon points="21,82 26,86 21,90 16,86" fill="url(#' + g1 + ')" stroke="#0A1420" stroke-width="0.8"/>' +
+          '<polygon points="99,82 104,86 99,90 94,86" fill="url(#' + g1 + ')" stroke="#0A1420" stroke-width="0.8"/>' +
+          /* Symmetrical geometric lotus/mandala filigree inside shield */
+          '<g stroke="url(#' + g1 + ')" stroke-width="1.15" fill="none" opacity="0.85">' +
+            '<circle cx="60" cy="59" r="30" stroke-dasharray="2.5 2"/>' +
+            '<polygon points="60,26 68,45 88,45 72,57 78,76 60,65 42,76 48,57 32,45 52,45"/>' +
+            '<polygon points="60,92 68,73 88,73 72,61 78,42 60,53 42,42 48,61 32,73 52,73"/>' +
+            '<path d="M60 22 C66 32 76 32 82 28 C78 38 86 46 92 50 C84 56 86 68 90 74 C80 74 74 84 72 92 C64 86 56 86 48 92 C46 84 40 74 30 74 C34 68 36 56 28 50 C34 46 42 38 38 28 C44 32 54 32 60 22 Z" opacity="0.65"/>' +
+          '</g>' +
+          /* Glowing cyan radial aura */
+          '<circle cx="60" cy="59" r="24" fill="url(#' + c1 + ')"/>' +
+          /* Centered luminous cyan hexagonal emblem */
+          '<polygon points="60,37 79,48 79,70 60,81 41,70 41,48" fill="rgba(10,20,32,0.88)" stroke="#00D2C6" stroke-width="2.1"/>' +
+          '<polygon points="60,41 75.5,50 75.5,68 60,77 44.5,68 44.5,50" fill="none" stroke="url(#' + g1 + ')" stroke-width="1.1"/>' +
+          /* Sharp golden padlock with keyhole */
+          '<path d="M53.5 56 V51.5 C53.5 47.8 56.4 45 60 45 C63.6 45 66.5 47.8 66.5 51.5 V56" fill="none" stroke="url(#' + g1 + ')" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<rect x="50.5" y="55.5" width="19" height="15.5" rx="3" fill="url(#' + g1 + ')" stroke="#0A1420" stroke-width="0.9"/>' +
+          '<circle cx="60" cy="61.5" r="2.2" fill="#0A1420"/>' +
+          '<path d="M59 63 L58.2 67.8 H61.8 L61 63 Z" fill="#0A1420"/>' +
+        '</svg>';
+      }
+
+      const KEYS = {
+        items: 'kavachin_items_v6',
+        pin: 'kavachin_pin_v6',
+        decoyPin: 'kavachin_decoy_v6',
+        autoLock: 'kavachin_autolock_v6',
+        intruderEnabled: 'kavachin_intruder_enabled_v6',
+        intruderLogs: 'kavachin_intruder_logs_v6',
+        wpData: 'kavachin_wp_data_v6',
+        wpSettings: 'kavachin_wp_settings_v6',
+        customLogo: 'kavachin_custom_logo_v6'
+      };
+      const IDB_NAME = 'kavachin_photos_v6';
+      const IDB_STORE = 'photos';
+
+      let usingFallback = false;
+      const memStore = {};
+      let photoDb = null;
+
+      function el(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function safeGet(key) {
+        try { return window.localStorage ? window.localStorage.getItem(key) : null; }
+        catch (e) { usingFallback = true; return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null; }
+      }
+
+      function safeSet(key, val) {
+        memStore[key] = val;
+        try { if (window.localStorage) window.localStorage.setItem(key, val); }
+        catch (e) { usingFallback = true; }
+      }
+
+      function safeRemove(key) {
+        delete memStore[key];
+        try { if (window.localStorage) window.localStorage.removeItem(key); }
+        catch (e) { usingFallback = true; }
+      }
+
+      // DYNAMIC FAVICON / APPLE-TOUCH-ICON / PWA MANIFEST INJECTION
+      let customLogoUrl = safeGet(KEYS.customLogo) || '';
+
+      function applyLogoEverywhere() {
+        const lockSlot = el('lock-logo-slot');
+        const headerSlot = el('header-logo-slot');
+        let iconHref = '';
+
+        if (customLogoUrl) {
+          lockSlot.innerHTML = '<img src="' + customLogoUrl + '" alt="KAVACHIN Logo" />';
+          headerSlot.innerHTML = '<img src="' + customLogoUrl + '" alt="KAVACHIN Logo" />';
+          iconHref = customLogoUrl;
+        } else {
+          lockSlot.innerHTML = buildKavachinLogoSvg('lock');
+          headerSlot.innerHTML = buildKavachinLogoSvg('hdr');
+          try {
+            iconHref = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildKavachinLogoSvg('icon'));
+          } catch (e) { iconHref = ''; }
+        }
+
+        try {
+          if (iconHref) {
+            let fav = document.querySelector('link[rel="icon"]');
+            if (!fav) { fav = document.createElement('link'); fav.rel = 'icon'; document.head.appendChild(fav); }
+            fav.href = iconHref;
+
+            let apple = document.querySelector('link[rel="apple-touch-icon"]');
+            if (!apple) { apple = document.createElement('link'); apple.rel = 'apple-touch-icon'; document.head.appendChild(apple); }
+            apple.href = iconHref;
+
+            const manifestObj = {
+              name: 'KAVACHIN — Your Sacred Digital Shield',
+              short_name: 'KAVACHIN',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#0A1420',
+              theme_color: '#0A1420',
+              icons: [{ src: iconHref, sizes: '512x512', type: customLogoUrl ? 'image/png' : 'image/svg+xml', purpose: 'any maskable' }]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            let man = document.querySelector('link[rel="manifest"]');
+            if (!man) { man = document.createElement('link'); man.rel = 'manifest'; document.head.appendChild(man); }
+            man.href = URL.createObjectURL(blob);
+          }
+        } catch (e) {}
+      }
+
+      // INDEXEDDB FOR PRIVATE PHOTOS
+      function initPhotoDb() {
+        return new Promise(function (resolve) {
+          try {
+            if (!window.indexedDB) { usingFallback = true; resolve(null); return; }
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              try {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              } catch (err) { usingFallback = true; }
+            };
+            req.onsuccess = function (e) { photoDb = e.target.result; resolve(photoDb); };
+            req.onerror = function () { usingFallback = true; resolve(null); };
+            req.onblocked = function () { usingFallback = true; resolve(null); };
+          } catch (e) { usingFallback = true; resolve(null); }
+        });
+      }
+
+      function dbGetAllPhotos() {
+        return new Promise(function (resolve) {
+          if (!photoDb) { resolve(null); return; }
+          try {
+            const tx = photoDb.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      function dbPutPhoto(photo) {
+        return new Promise(function (resolve) {
+          if (!photoDb) { resolve(false); return; }
+          try {
+            const tx = photoDb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(photo);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      function dbDeletePhoto(id) {
+        return new Promise(function (resolve) {
+          if (!photoDb) { resolve(false); return; }
+          try {
+            const tx = photoDb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      function dbClearPhotos() {
+        return new Promise(function (resolve) {
+          if (!photoDb) { resolve(false); return; }
+          try {
+            const tx = photoDb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      const CATEGORIES = ['All', 'Logins', 'Locked PDFs', 'Private Photos', 'Secret Notes'];
+      const ALBUMS = ['All', 'Documents / IDs', 'Personal', 'Screenshots'];
+
+      const DEFAULT_REAL_ITEMS = [
+        { id: 'r-1', category: 'Logins', title: 'Google Account (Gmail)', username: 'personal@gmail.com', secret: 'Kavach#2026!Secure', note: '2FA enabled', favorite: true },
+        { id: 'r-2', category: 'Locked PDFs', title: 'Aadhaar Card PDF', username: 'eaadhaar_masked.pdf', secret: 'RAHU1998', note: 'First 4 letters of name (CAPS) + Birth Year', favorite: false },
+        { id: 'r-3', category: 'Locked PDFs', title: 'HDFC Bank Statement', username: 'hdfc_statement_2026.pdf', secret: '98765432', note: '8-digit Customer ID', favorite: false },
+        { id: 'r-4', category: 'Secret Notes', title: 'Personal Diary Note', username: 'Secret Note', secret: 'Emergency locker code: LOCKER-7741\nRenew insurance before March.', note: '', updatedAt: Date.now(), favorite: false }
+      ];
+
+      const DECOY_ITEMS = [
+        { id: 'd-1', category: 'Secret Notes', title: 'Grocery List', username: 'Home', secret: 'Milk, Bread, Tea, Rice', note: '', updatedAt: Date.now(), favorite: false },
+        { id: 'd-2', category: 'Logins', title: 'Home Wi-Fi (Guest)', username: 'Guest_2.4G', secret: 'Welcome1234', note: 'Living room router', favorite: false }
+      ];
+
+      let masterPin = safeGet(KEYS.pin) || '1234';
+      let decoyPin = safeGet(KEYS.decoyPin) || '9999';
+      let autoLockSec = parseInt(safeGet(KEYS.autoLock) || '0', 10) || 0;
+      let autoLockRemaining = 0;
+      let autoLockInterval = null;
+      let intruderEnabled = safeGet(KEYS.intruderEnabled) !== 'false';
+      let wrongAttempts = 0;
+      let intruderLogs = [];
+
+      let wpDataUrl = safeGet(KEYS.wpData) || '';
+      let wpSettings = { dim: 45, blur: 0, onLock: true, onHome: true };
+      try {
+        const rawWp = safeGet(KEYS.wpSettings);
+        if (rawWp) wpSettings = Object.assign(wpSettings, JSON.parse(rawWp));
+      } catch (e) {}
+
+      let enteredPin = '';
+      let isDecoyMode = false;
+      let activeCategory = 'All';
+      let activeAlbum = 'All';
+      let searchQuery = '';
+      let revealedIds = new Set();
+      let vaultItems = [];
+      let storedPhotos = [];
+      let activeLightboxPhoto = null;
+      let selectedModalFiles = [];
+      let toastTimer = null;
+      let editingNoteId = null;
+      let renamingNoteId = null;
+
+      function formatShortTime(ts) {
+        try { const d = new Date(ts || Date.now()); return isNaN(d.getTime()) ? 'Just now' : d.toLocaleString(); }
+        catch (e) { return 'Just now'; }
+      }
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+      }
+
+      function copyText(text, msg) {
+        const done = function () { showToast(msg || 'Copied!'); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+          } else { fallbackCopy(text, done); }
+        } catch (e) { fallbackCopy(text, done); }
+      }
+
+      function fallbackCopy(text, cb) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+        if (cb) cb();
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve) {
+          try {
+            const r = new FileReader();
+            r.onload = function () { resolve(r.result); };
+            r.onerror = function () { resolve(null); };
+            r.readAsDataURL(file);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      // CUSTOM LOGO UPLOAD
+      el('custom-logo-input').addEventListener('change', async function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = await readFileAsDataUrl(file);
+        if (!url) { showToast('Could not read logo image'); return; }
+        customLogoUrl = url;
+        safeSet(KEYS.customLogo, customLogoUrl);
+        applyLogoEverywhere();
+        showToast('Custom Logo applied!');
+        e.target.value = '';
+      });
+
+      el('reset-logo-btn').addEventListener('click', function () {
+        customLogoUrl = '';
+        safeRemove(KEYS.customLogo);
+        applyLogoEverywhere();
+        showToast('Default SVG Logo restored');
+      });
+
+      // WALLPAPER ENGINE
+      function applyWallpaper() {
+        const isLocked = !el('lock-screen').classList.contains('hidden');
+        const show = Boolean(wpDataUrl) && (isLocked ? wpSettings.onLock : wpSettings.onHome);
+        const layer = el('wallpaper-layer');
+        const dim = el('wallpaper-dim');
+        if (show) {
+          layer.style.backgroundImage = 'url("' + wpDataUrl + '")';
+          layer.style.opacity = '1';
+          dim.style.opacity = '1';
+        } else {
+          layer.style.backgroundImage = 'none';
+          layer.style.opacity = '0';
+          dim.style.opacity = '0';
+        }
+        document.documentElement.style.setProperty('--wp-dim', String((wpSettings.dim || 0) / 100));
+        document.documentElement.style.setProperty('--wp-blur', String(wpSettings.blur || 0) + 'px');
+        el('wp-dim-val').textContent = String(wpSettings.dim) + '%';
+        el('wp-blur-val').textContent = String(wpSettings.blur) + 'px';
+        el('wp-dim-slider').value = String(wpSettings.dim);
+        el('wp-blur-slider').value = String(wpSettings.blur);
+        el('wp-on-lock').checked = Boolean(wpSettings.onLock);
+        el('wp-on-home').checked = Boolean(wpSettings.onHome);
+      }
+
+      function saveWpSettings() {
+        safeSet(KEYS.wpSettings, JSON.stringify(wpSettings));
+        applyWallpaper();
+      }
+
+      async function handleWallpaperUpload(file) {
+        if (!file) return;
+        const url = await readFileAsDataUrl(file);
+        if (!url) { showToast('Could not load image'); return; }
+        wpDataUrl = url;
+        safeSet(KEYS.wpData, wpDataUrl);
+        applyWallpaper();
+        showToast('Wallpaper updated!');
+      }
+
+      el('quick-wp-input').addEventListener('change', function (e) { handleWallpaperUpload(e.target.files && e.target.files[0]); e.target.value = ''; });
+      el('settings-wp-input').addEventListener('change', function (e) { handleWallpaperUpload(e.target.files && e.target.files[0]); e.target.value = ''; });
+      el('wp-dim-slider').addEventListener('input', function (e) { wpSettings.dim = parseInt(e.target.value, 10) || 0; saveWpSettings(); });
+      el('wp-blur-slider').addEventListener('input', function (e) { wpSettings.blur = parseInt(e.target.value, 10) || 0; saveWpSettings(); });
+      el('wp-on-lock').addEventListener('change', function (e) { wpSettings.onLock = e.target.checked; saveWpSettings(); });
+      el('wp-on-home').addEventListener('change', function (e) { wpSettings.onHome = e.target.checked; saveWpSettings(); });
+      el('wp-reset-btn').addEventListener('click', function () {
+        wpDataUrl = '';
+        safeRemove(KEYS.wpData);
+        wpSettings = { dim: 45, blur: 0, onLock: true, onHome: true };
+        saveWpSettings();
+        showToast('Wallpaper reset to default');
+      });
+
+      function generatePassword(len, up, low, num, sym) {
+        let chars = '';
+        if (up) chars += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        if (low) chars += 'abcdefghijkmnopqrstuvwxyz';
+        if (num) chars += '23456789';
+        if (sym) chars += '!@#$%^&*_-+=';
+        if (!chars) chars = 'abcdefghijkmnopqrstuvwxyz23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+        return out;
+      }
+
+      function loadItems() {
+        try {
+          const raw = safeGet(KEYS.items);
+          const parsed = raw ? JSON.parse(raw) : null;
+          vaultItems = Array.isArray(parsed) ? parsed : DEFAULT_REAL_ITEMS.slice();
+          if (!raw) saveItems();
+        } catch (e) { vaultItems = DEFAULT_REAL_ITEMS.slice(); }
+      }
+
+      function saveItems() {
+        if (isDecoyMode) return;
+        try { safeSet(KEYS.items, JSON.stringify(vaultItems)); } catch (e) { usingFallback = true; }
+      }
+
+      function loadIntruderLogs() {
+        try {
+          const raw = safeGet(KEYS.intruderLogs);
+          const parsed = raw ? JSON.parse(raw) : [];
+          intruderLogs = Array.isArray(parsed) ? parsed.slice(0, 20) : [];
+        } catch (e) { intruderLogs = []; }
+      }
+
+      function saveIntruderLogs() {
+        try { intruderLogs = intruderLogs.slice(0, 20); safeSet(KEYS.intruderLogs, JSON.stringify(intruderLogs)); }
+        catch (e) { usingFallback = true; }
+      }
+
+      function getCurrentItems() { return isDecoyMode ? DECOY_ITEMS : vaultItems; }
+      function getCurrentPhotos() { return isDecoyMode ? [] : storedPhotos; }
+
+      function openModal(id) { const m = el(id); if (m) m.classList.add('open'); }
+      function closeModal(id) { const m = el(id); if (m) m.classList.remove('open'); }
+
+      // INTRUDER SELFIE
+      async function captureIntruderSelfie() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return { dataUrl: null, note: 'Camera permission unavailable/denied' };
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          const video = el('intruder-video');
+          const canvas = el('intruder-canvas');
+          video.srcObject = stream;
+          await new Promise(function (resolve) {
+            if (video.readyState >= 2) { resolve(); return; }
+            video.onloadedmetadata = resolve;
+            setTimeout(resolve, 600);
+          });
+          try { await video.play(); } catch (e) {}
+          const w = Math.min(320, video.videoWidth || 320);
+          const h = Math.round(((video.videoHeight || 240) / (video.videoWidth || 320)) * w);
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          video.srcObject = null;
+          return { dataUrl: dataUrl, note: 'Front camera selfie captured' };
+        } catch (e) {
+          return { dataUrl: null, note: 'Camera permission unavailable/denied' };
+        }
+      }
+
+      async function logIntruderAttempt(badPin) {
+        let capture = { dataUrl: null, note: 'Intruder Selfie disabled' };
+        if (intruderEnabled) capture = await captureIntruderSelfie();
+        intruderLogs.unshift({
+          id: 'int-' + Date.now(),
+          pin: badPin,
+          timestamp: new Date().toISOString(),
+          photo: capture.dataUrl,
+          note: capture.note,
+          read: false
+        });
+        saveIntruderLogs();
+        updateIntruderUI();
+      }
+
+      function updateIntruderUI() {
+        const unread = intruderLogs.filter(function (l) { return !l.read; }).length;
+        el('settings-intruder-count').textContent = String(intruderLogs.length);
+        const banner = el('intruder-alert-banner');
+        if (!isDecoyMode && unread > 0) {
+          banner.classList.remove('hidden');
+          el('intruder-banner-sub').textContent = unread + (unread === 1 ? ' unread failed attempt' : ' unread failed attempts');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderIntruderLogs() {
+        const list = el('intruder-log-list');
+        const empty = el('intruder-empty');
+        updateIntruderUI();
+        if (!intruderLogs.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        list.innerHTML = intruderLogs.map(function (log) {
+          const thumb = log.photo
+            ? '<img class="intruder-thumb" src="' + log.photo + '" alt="Intruder" />'
+            : '<div class="intruder-thumb">!</div>';
+          return '<div class="intruder-log-item">' + thumb +
+            '<div class="intruder-meta">' +
+            '<div class="intruder-pin">Wrong PIN: ' + escapeHtml(log.pin) + (log.read ? '' : ' • NEW') + '</div>' +
+            '<div class="intruder-time">' + escapeHtml(formatShortTime(log.timestamp)) + '</div>' +
+            '<div class="intruder-note">' + escapeHtml(log.note || '') + '</div>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      // AUTO-LOCK
+      function resetAutoLockTimer() { autoLockRemaining = autoLockSec; updateAutoLockLabel(); }
+      function updateAutoLockLabel() { el('autolock-status').textContent = autoLockSec > 0 ? autoLockRemaining + 's' : 'Off'; }
+      function startAutoLockLoop() {
+        clearInterval(autoLockInterval);
+        autoLockInterval = setInterval(function () {
+          if (el('main-shell').classList.contains('hidden') || autoLockSec <= 0) return;
+          autoLockRemaining -= 1;
+          updateAutoLockLabel();
+          if (autoLockRemaining <= 0) { lockApp(); showToast('Auto-locked'); }
+        }, 1000);
+      }
+      ['click', 'touchstart', 'keypress'].forEach(function (evt) {
+        document.addEventListener(evt, function () { if (!el('main-shell').classList.contains('hidden') && autoLockSec > 0) resetAutoLockTimer(); }, { passive: true });
+      });
+
+      // LOCK / UNLOCK
+      function updatePinDots() {
+        el('pin-dots').querySelectorAll('.pin-dot').forEach(function (d, i) { d.classList.toggle('filled', i < enteredPin.length); });
+      }
+
+      function unlockApp(decoy) {
+        isDecoyMode = Boolean(decoy);
+        enteredPin = ''; updatePinDots(); revealedIds.clear();
+        activeCategory = 'All'; activeAlbum = 'All';
+        el('header-badge-text').textContent = isDecoyMode ? 'Standard Vault' : 'Offline & Encrypted';
+        el('lock-screen').classList.add('hidden');
+        el('main-shell').classList.remove('hidden');
+        if (usingFallback) el('storage-mode-banner').classList.remove('hidden');
+        applyWallpaper();
+        resetAutoLockTimer();
+        switchTab('vault');
+        renderCategories();
+        renderVault();
+        updateIntruderUI();
+        showToast('Vault Unlocked');
+      }
+
+      function lockApp() {
+        enteredPin = ''; updatePinDots(); revealedIds.clear();
+        el('main-shell').classList.add('hidden');
+        el('lock-screen').classList.remove('hidden');
+        applyWallpaper();
+      }
+
+      function pressDigit(digit) {
+        if (enteredPin.length >= 4) return;
+        enteredPin += digit; updatePinDots();
+        if (enteredPin.length === 4) {
+          const sub = el('lock-subtitle');
+          if (enteredPin === masterPin) {
+            wrongAttempts = 0; sub.textContent = 'Unlocked!'; sub.className = 'ok';
+            setTimeout(function () { sub.textContent = 'Touch to Unlock'; sub.className = ''; unlockApp(false); }, 120);
+          } else if (enteredPin === decoyPin) {
+            wrongAttempts = 0; sub.textContent = 'Unlocked!'; sub.className = 'ok';
+            setTimeout(function () { sub.textContent = 'Touch to Unlock'; sub.className = ''; unlockApp(true); }, 120);
+          } else {
+            const badPin = enteredPin;
+            wrongAttempts += 1;
+            const mod = ((wrongAttempts - 1) % 3) + 1;
+            el('pin-dots').classList.add('shake');
+            sub.textContent = 'Wrong PIN (' + mod + '/3)'; sub.className = 'error';
+            if (wrongAttempts % 3 === 0) logIntruderAttempt(badPin);
+            setTimeout(function () {
+              el('pin-dots').classList.remove('shake');
+              enteredPin = ''; updatePinDots();
+              sub.textContent = 'Touch to Unlock'; sub.className = '';
+            }, 650);
+          }
+        }
+      }
+
+      document.querySelectorAll('[data-key]').forEach(function (b) { b.addEventListener('click', function () { pressDigit(b.dataset.key); }); });
+      el('pin-backspace').addEventListener('click', function () { enteredPin = enteredPin.slice(0, -1); updatePinDots(); });
+      function triggerFp() {
+        const sub = el('lock-subtitle');
+        sub.textContent = 'Unlocked!'; sub.className = 'ok';
+        setTimeout(function () { sub.textContent = 'Touch to Unlock'; sub.className = ''; unlockApp(false); }, 150);
+      }
+      el('fingerprint-btn').addEventListener('click', triggerFp);
+      el('pin-fp-alt').addEventListener('click', triggerFp);
+      el('header-lock-btn').addEventListener('click', lockApp);
+      el('settings-lock-btn').addEventListener('click', lockApp);
+
+      // TABS
+      function switchTab(tab) {
+        ['vault', 'generator', 'backup', 'settings'].forEach(function (t) {
+          el('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        el('fab-add').classList.toggle('hidden', tab !== 'vault');
+      }
+      document.querySelectorAll('.nav-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+      });
+
+      // CATEGORIES & ALBUMS
+      function renderCategories() {
+        const row = el('category-row');
+        row.innerHTML = CATEGORIES.map(function (c) {
+          return '<button type="button" class="cat-pill ' + (c === activeCategory ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+        }).join('');
+        row.querySelectorAll('.cat-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () { activeCategory = btn.dataset.cat; renderCategories(); renderVault(); });
+        });
+      }
+
+      function renderAlbums() {
+        const row = el('album-row');
+        row.innerHTML = ALBUMS.map(function (a) {
+          return '<button type="button" class="album-pill ' + (a === activeAlbum ? 'active' : '') + '" data-album="' + escapeHtml(a) + '">' + escapeHtml(a) + '</button>';
+        }).join('');
+        row.querySelectorAll('.album-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () { activeAlbum = btn.dataset.album; renderAlbums(); renderPhotosGrid(); });
+        });
+      }
+
+      // RENDER VAULT
+      function renderVault() {
+        const items = getCurrentItems();
+        const photos = getCurrentPhotos();
+        el('backup-count').textContent = String(items.length);
+        el('backup-photo-count').textContent = String(photos.length);
+
+        const vaultWrap = el('vault-list-wrap');
+        const photosWrap = el('photos-wrap');
+        const notesToolbar = el('notes-toolbar');
+
+        if (activeCategory === 'Private Photos') {
+          vaultWrap.classList.add('hidden');
+          notesToolbar.classList.add('hidden');
+          photosWrap.classList.remove('hidden');
+          renderAlbums();
+          renderPhotosGrid();
+          return;
+        }
+
+        vaultWrap.classList.remove('hidden');
+        photosWrap.classList.add('hidden');
+        notesToolbar.classList.toggle('hidden', activeCategory !== 'Secret Notes');
+
+        const q = searchQuery.toLowerCase();
+        const filtered = items.filter(function (it) {
+          const okCat = activeCategory === 'All' || it.category === activeCategory;
+          const okQ = !q || it.title.toLowerCase().includes(q) || (it.username || '').toLowerCase().includes(q) || (it.secret || '').toLowerCase().includes(q) || (it.note || '').toLowerCase().includes(q);
+          return okCat && okQ;
+        }).slice().sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); });
+
+        el('vault-count').textContent = filtered.length + (filtered.length === 1 ? ' Item' : ' Items');
+        el('notes-count').textContent = String(items.filter(function (x) { return x.category === 'Secret Notes'; }).length);
+
+        const list = el('vault-list');
+        const empty = el('vault-empty');
+        if (!filtered.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+
+        list.innerHTML = filtered.map(function (it) {
+          const shown = revealedIds.has(it.id);
+          const isNote = it.category === 'Secret Notes';
+          const badgeColor = it.category === 'Logins' ? '#D4AF37' : (it.category === 'Locked PDFs' ? '#F87171' : '#00D2C6');
+          const masked = isNote ? '•••••••••• (tap Show or Open)' : '•'.repeat(Math.min(12, Math.max(6, (it.secret || '').length)));
+          if (isNote) {
+            return '<div class="vault-card ' + (it.favorite ? 'pinned' : '') + '">' +
+              '<div class="card-top"><div class="cat-icon-box" style="color:' + badgeColor + ';">📝</div><div class="card-body">' +
+              '<div class="card-title-row"><div class="card-title">' + escapeHtml(it.title) + '</div>' +
+              '<div style="display:flex;align-items:center;gap:4px;"><button class="star-btn ' + (it.favorite ? 'active' : '') + '" type="button" data-star="' + escapeHtml(it.id) + '">' + (it.favorite ? '★' : '☆') + '</button><span class="card-tag">Note</span></div></div>' +
+              '<div class="note-meta">Updated: ' + escapeHtml(formatShortTime(it.updatedAt)) + '</div>' +
+              '<div class="note-snippet ' + (shown ? 'revealed' : '') + '">' + (shown ? escapeHtml(it.secret) : masked) + '</div>' +
+              '</div></div>' +
+              '<div class="card-actions">' +
+              '<button class="act-btn" type="button" data-open-note="' + escapeHtml(it.id) + '">Open / Edit</button>' +
+              '<button class="act-btn" type="button" data-rename-note="' + escapeHtml(it.id) + '">Rename</button>' +
+              '<button class="act-btn" type="button" data-toggle="' + escapeHtml(it.id) + '">' + (shown ? 'Hide' : 'Show') + '</button>' +
+              '<button class="act-btn" type="button" data-copy="' + escapeHtml(it.id) + '">Copy</button>' +
+              '<button class="act-btn del" type="button" data-del="' + escapeHtml(it.id) + '">Delete</button>' +
+              '</div></div>';
+          }
+          return '<div class="vault-card ' + (it.favorite ? 'pinned' : '') + '">' +
+            '<div class="card-top"><div class="cat-icon-box" style="color:' + badgeColor + ';">' + (it.category === 'Logins' ? '🔑' : '📄') + '</div><div class="card-body">' +
+            '<div class="card-title-row"><div class="card-title">' + escapeHtml(it.title) + '</div>' +
+            '<div style="display:flex;align-items:center;gap:4px;"><button class="star-btn ' + (it.favorite ? 'active' : '') + '" type="button" data-star="' + escapeHtml(it.id) + '">' + (it.favorite ? '★' : '☆') + '</button><span class="card-tag">' + escapeHtml(it.category) + '</span></div></div>' +
+            (it.username ? '<div class="card-user">' + escapeHtml(it.username) + '</div>' : '') +
+            '<div class="card-secret ' + (shown ? 'revealed' : '') + '">' + (shown ? escapeHtml(it.secret) : masked) + '</div>' +
+            (shown && it.note ? '<div class="card-note">Hint: ' + escapeHtml(it.note) + '</div>' : '') +
+            '</div></div>' +
+            '<div class="card-actions">' +
+            '<button class="act-btn" type="button" data-toggle="' + escapeHtml(it.id) + '">' + (shown ? 'Hide' : 'Show') + '</button>' +
+            '<button class="act-btn" type="button" data-copy="' + escapeHtml(it.id) + '">Copy</button>' +
+            '<button class="act-btn del" type="button" data-del="' + escapeHtml(it.id) + '">Delete</button>' +
+            '</div></div>';
+        }).join('');
+
+        list.querySelectorAll('[data-open-note]').forEach(function (b) { b.addEventListener('click', function () { openNoteEditor(b.dataset.openNote); }); });
+        list.querySelectorAll('[data-rename-note]').forEach(function (b) { b.addEventListener('click', function () { openRenameNote(b.dataset.renameNote); }); });
+        list.querySelectorAll('[data-star]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (isDecoyMode) { showToast('Pinned updated'); return; }
+            const t = vaultItems.find(function (x) { return x.id === b.dataset.star; });
+            if (t) { t.favorite = !t.favorite; saveItems(); renderVault(); showToast(t.favorite ? 'Pinned to top' : 'Unpinned'); }
+          });
+        });
+        list.querySelectorAll('[data-toggle]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const id = b.dataset.toggle;
+            if (revealedIds.has(id)) revealedIds.delete(id); else revealedIds.add(id);
+            renderVault();
+          });
+        });
+        list.querySelectorAll('[data-copy]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const t = items.find(function (x) { return x.id === b.dataset.copy; });
+            if (t) copyText(t.secret, 'Copied!');
+          });
+        });
+        list.querySelectorAll('[data-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (isDecoyMode) { showToast('Deleted'); return; }
+            vaultItems = vaultItems.filter(function (x) { return x.id !== b.dataset.del; });
+            saveItems(); renderVault(); showToast('Entry Deleted');
+          });
+        });
+      }
+
+      el('search-input').addEventListener('input', function (e) { searchQuery = e.target.value; renderVault(); });
+
+      // PHOTOS
+      function renderPhotosGrid() {
+        const photos = getCurrentPhotos();
+        el('backup-photo-count').textContent = String(photos.length);
+        const filtered = photos.filter(function (p) { return activeAlbum === 'All' || (p.album || 'Personal') === activeAlbum; });
+        el('photos-count').textContent = String(filtered.length);
+        const grid = el('photos-grid');
+        const empty = el('photos-empty');
+        if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(function (p) {
+          return '<button type="button" class="photo-tile" data-pid="' + escapeHtml(p.id) + '"><img src="' + p.dataUrl + '" alt="' + escapeHtml(p.title) + '" /><div class="photo-caption">' + escapeHtml(p.title) + '</div></button>';
+        }).join('');
+        grid.querySelectorAll('[data-pid]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const p = photos.find(function (x) { return x.id === btn.dataset.pid; });
+            if (p) openLightbox(p);
+          });
+        });
+      }
+
+      async function saveUploadedPhotos(fileList, customTitle, album) {
+        if (isDecoyMode) { showToast('Photo saved'); return; }
+        const files = Array.from(fileList || []);
+        for (let i = 0; i < files.length; i++) {
+          const url = await readFileAsDataUrl(files[i]);
+          if (!url) continue;
+          const obj = {
+            id: 'p-' + Date.now() + '-' + i,
+            title: customTitle ? (files.length > 1 ? customTitle + ' ' + (i + 1) : customTitle) : (files[i].name || 'Photo').replace(/\.[^/.]+$/, ''),
+            album: album || 'Personal',
+            dataUrl: url,
+            createdAt: Date.now() + i
+          };
+          storedPhotos.unshift(obj);
+          await dbPutPhoto(obj);
+        }
+        renderPhotosGrid();
+        showToast(files.length + (files.length === 1 ? ' Photo Saved' : ' Photos Saved'));
+      }
+
+      function openLightbox(photo) {
+        activeLightboxPhoto = photo;
+        el('lightbox-img').src = photo.dataUrl;
+        el('lightbox-img').classList.remove('zoomed');
+        el('lightbox-zoom-btn').textContent = 'Zoom';
+        el('lightbox-title').textContent = photo.title;
+        el('lightbox-album').textContent = photo.album || 'Personal';
+        el('lightbox-date').textContent = new Date(photo.createdAt).toLocaleDateString();
+        el('lightbox-modal').classList.remove('hidden');
+      }
+      el('lightbox-close-btn').addEventListener('click', function () { el('lightbox-modal').classList.add('hidden'); activeLightboxPhoto = null; });
+      el('lightbox-zoom-btn').addEventListener('click', function () {
+        const z = el('lightbox-img').classList.toggle('zoomed');
+        el('lightbox-zoom-btn').textContent = z ? 'Fit' : 'Zoom';
+      });
+      el('lightbox-download-btn').addEventListener('click', function () {
+        if (!activeLightboxPhoto) return;
+        const a = document.createElement('a');
+        a.href = activeLightboxPhoto.dataUrl;
+        a.download = (activeLightboxPhoto.title || 'kavachin-photo') + '.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('Downloading...');
+      });
+      el('lightbox-delete-btn').addEventListener('click', async function () {
+        if (!activeLightboxPhoto) return;
+        const id = activeLightboxPhoto.id;
+        storedPhotos = storedPhotos.filter(function (p) { return p.id !== id; });
+        await dbDeletePhoto(id);
+        renderPhotosGrid();
+        el('lightbox-modal').classList.add('hidden');
+        activeLightboxPhoto = null;
+        showToast('Photo Deleted');
+      });
+      el('clear-photos-btn').addEventListener('click', async function () {
+        if (isDecoyMode) { showToast('Cleared'); return; }
+        storedPhotos = []; await dbClearPhotos(); renderPhotosGrid(); showToast('All Photos Cleared');
+      });
+
+      // ADD MODAL (3-WAY)
+      function setModalMode(mode) {
+        el('entry-form').classList.toggle('hidden', mode !== 'entry');
+        el('note-form').classList.toggle('hidden', mode !== 'note');
+        el('photo-form').classList.toggle('hidden', mode !== 'photo');
+        el('mode-entry-btn').classList.toggle('active', mode === 'entry');
+        el('mode-note-btn').classList.toggle('active', mode === 'note');
+        el('mode-photo-btn').classList.toggle('active', mode === 'photo');
+      }
+
+      function openAddModal(prefill, forceMode) {
+        if (forceMode) setModalMode(forceMode);
+        else if (prefill) { setModalMode('entry'); el('entry-secret').value = prefill; }
+        else if (activeCategory === 'Private Photos') setModalMode('photo');
+        else if (activeCategory === 'Secret Notes') setModalMode('note');
+        else setModalMode('entry');
+        if (activeAlbum !== 'All') el('photo-album-select').value = activeAlbum;
+        openModal('add-modal');
+      }
+
+      function closeAddModal() {
+        closeModal('add-modal');
+        el('entry-form').reset(); el('note-form').reset(); el('photo-form').reset();
+        selectedModalFiles = [];
+        el('modal-photo-previews').innerHTML = '';
+        el('modal-photo-previews').classList.add('hidden');
+      }
+
+      el('mode-entry-btn').addEventListener('click', function () { setModalMode('entry'); });
+      el('mode-note-btn').addEventListener('click', function () { setModalMode('note'); });
+      el('mode-photo-btn').addEventListener('click', function () { setModalMode('photo'); });
+      el('fab-add').addEventListener('click', function () { openAddModal(''); });
+      el('empty-add-btn').addEventListener('click', function () { openAddModal(''); });
+      el('notes-add-btn').addEventListener('click', function () { openAddModal('', 'note'); });
+      el('gallery-add-btn').addEventListener('click', function () { openAddModal('', 'photo'); });
+      el('close-modal-btn').addEventListener('click', closeAddModal);
+      el('add-modal').addEventListener('click', function (e) { if (e.target === el('add-modal')) closeAddModal(); });
+
+      el('inline-gen-btn').addEventListener('click', function () {
+        el('entry-secret').value = generatePassword(14, true, true, true, true);
+        showToast('Password generated');
+      });
+
+      el('entry-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!isDecoyMode) {
+          vaultItems.unshift({
+            id: 'item-' + Date.now(),
+            category: el('entry-category').value,
+            title: el('entry-title').value.trim(),
+            username: el('entry-username').value.trim(),
+            secret: el('entry-secret').value.trim(),
+            note: el('entry-note').value.trim(),
+            favorite: el('entry-fav').checked
+          });
+          saveItems();
+        }
+        activeCategory = 'All'; switchTab('vault'); renderCategories(); renderVault(); closeAddModal();
+        showToast('Saved to Kavachin');
+      });
+
+      el('note-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = el('note-title-input').value.trim();
+        const content = el('note-content-input').value.trim();
+        if (!title || !content) return;
+        if (!isDecoyMode) {
+          vaultItems.unshift({
+            id: 'note-' + Date.now(),
+            category: 'Secret Notes',
+            title: title,
+            username: 'Secret Note',
+            secret: content,
+            note: '',
+            updatedAt: Date.now(),
+            favorite: el('note-fav-input').checked
+          });
+          saveItems();
+        }
+        activeCategory = 'Secret Notes'; switchTab('vault'); renderCategories(); renderVault(); closeAddModal();
+        showToast('Secret Note Saved');
+      });
+
+      el('modal-photo-input').addEventListener('change', async function (e) {
+        selectedModalFiles = Array.from(e.target.files || []);
+        const prev = el('modal-photo-previews');
+        prev.innerHTML = '';
+        if (!selectedModalFiles.length) { prev.classList.add('hidden'); return; }
+        prev.classList.remove('hidden');
+        for (const f of selectedModalFiles.slice(0, 8)) {
+          const url = await readFileAsDataUrl(f);
+          if (url) { const img = document.createElement('img'); img.src = url; prev.appendChild(img); }
+        }
+      });
+
+      el('photo-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!selectedModalFiles.length) { showToast('Select at least one photo'); return; }
+        const album = el('photo-album-select').value;
+        await saveUploadedPhotos(selectedModalFiles, el('photo-title-input').value.trim(), album);
+        activeCategory = 'Private Photos'; activeAlbum = album;
+        switchTab('vault'); renderCategories(); renderVault(); closeAddModal();
+      });
+
+      // NOTE EDITOR & RENAME
+      function openNoteEditor(noteId) {
+        const note = getCurrentItems().find(function (x) { return x.id === noteId; });
+        if (!note) return;
+        editingNoteId = noteId;
+        el('edit-note-title').value = note.title || '';
+        el('edit-note-content').value = note.secret || '';
+        el('edit-note-fav').checked = Boolean(note.favorite);
+        el('edit-note-updated').textContent = 'Last updated: ' + formatShortTime(note.updatedAt);
+        openModal('note-editor-modal');
+      }
+      el('close-note-editor-btn').addEventListener('click', function () { closeModal('note-editor-modal'); });
+      el('note-editor-modal').addEventListener('click', function (e) { if (e.target === el('note-editor-modal')) closeModal('note-editor-modal'); });
+      el('edit-note-copy-btn').addEventListener('click', function () { copyText(el('edit-note-content').value, 'Note copied!'); });
+      el('edit-note-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!isDecoyMode && editingNoteId) {
+          const t = vaultItems.find(function (x) { return x.id === editingNoteId; });
+          if (t) {
+            t.title = el('edit-note-title').value.trim();
+            t.secret = el('edit-note-content').value.trim();
+            t.favorite = el('edit-note-fav').checked;
+            t.updatedAt = Date.now();
+            saveItems();
+          }
+        }
+        renderVault(); closeModal('note-editor-modal'); showToast('Note Updated');
+      });
+
+      function openRenameNote(noteId) {
+        const note = getCurrentItems().find(function (x) { return x.id === noteId; });
+        if (!note) return;
+        renamingNoteId = noteId;
+        el('rename-note-input').value = note.title || '';
+        openModal('rename-modal');
+      }
+      el('close-rename-modal-btn').addEventListener('click', function () { closeModal('rename-modal'); });
+      el('rename-modal').addEventListener('click', function (e) { if (e.target === el('rename-modal')) closeModal('rename-modal'); });
+      el('rename-note-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!isDecoyMode && renamingNoteId) {
+          const t = vaultItems.find(function (x) { return x.id === renamingNoteId; });
+          if (t) { t.title = el('rename-note-input').value.trim(); t.updatedAt = Date.now(); saveItems(); }
+        }
+        renderVault(); closeModal('rename-modal'); showToast('Note Renamed');
+      });
+
+      // GENERATOR
+      function updateGenerator() {
+        const len = parseInt(el('gen-len').value, 10) || 16;
+        el('gen-len-val').textContent = String(len);
+        el('gen-output').textContent = generatePassword(len, el('gen-upper').checked, el('gen-lower').checked, el('gen-num').checked, el('gen-sym').checked);
+        const s = el('gen-strength');
+        if (len >= 16) { s.textContent = 'Very Strong'; s.style.color = '#00D2C6'; }
+        else if (len >= 12) { s.textContent = 'Strong'; s.style.color = '#D4AF37'; }
+        else { s.textContent = 'Moderate'; s.style.color = '#FBBF24'; }
+      }
+      ['gen-len', 'gen-upper', 'gen-lower', 'gen-num', 'gen-sym'].forEach(function (id) {
+        el(id).addEventListener('input', updateGenerator);
+        el(id).addEventListener('change', updateGenerator);
+      });
+      el('gen-refresh-btn').addEventListener('click', updateGenerator);
+      el('gen-copy-btn').addEventListener('click', function () { copyText(el('gen-output').textContent, 'Password copied!'); });
+      el('gen-use-btn').addEventListener('click', function () { openAddModal(el('gen-output').textContent, 'entry'); });
+
+      // BACKUP
+      el('export-btn').addEventListener('click', function () {
+        try {
+          const payload = { app: 'KAVACHIN', version: 6, exportedAt: new Date().toISOString(), settings: { autoLockSec: autoLockSec }, items: getCurrentItems() };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = 'kavachin-backup.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          showToast('Backup Exported');
+        } catch (e) { showToast('Export blocked'); }
+      });
+
+      el('import-backup-input').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = function () {
+          try {
+            const parsed = JSON.parse(String(r.result || '{}'));
+            if (!Array.isArray(parsed.items)) { showToast('Invalid JSON backup'); return; }
+            if (!isDecoyMode) {
+              vaultItems = parsed.items; saveItems();
+              if (parsed.settings && typeof parsed.settings.autoLockSec === 'number') {
+                autoLockSec = parsed.settings.autoLockSec;
+                safeSet(KEYS.autoLock, String(autoLockSec));
+                el('autolock-select').value = String(autoLockSec);
+                resetAutoLockTimer();
+              }
+            }
+            renderVault(); showToast('Restored ' + parsed.items.length + ' entries');
+          } catch (err) { showToast('Failed to read backup'); }
+        };
+        r.readAsText(file); e.target.value = '';
+      });
+
+      // SETTINGS
+      el('save-pin-btn').addEventListener('click', function () {
+        const val = el('new-pin-input').value.trim();
+        if (!/^\d{4}$/.test(val)) { showToast('Enter 4-digit PIN'); return; }
+        masterPin = val; safeSet(KEYS.pin, masterPin);
+        el('demo-pin-label').textContent = masterPin; el('new-pin-input').value = '';
+        showToast('Real PIN updated');
+      });
+
+      el('save-decoy-btn').addEventListener('click', function () {
+        const val = el('new-decoy-input').value.trim();
+        if (!/^\d{4}$/.test(val)) { showToast('Enter 4-digit Decoy PIN'); return; }
+        if (val === masterPin) { showToast('Must differ from Real PIN'); return; }
+        decoyPin = val; safeSet(KEYS.decoyPin, decoyPin);
+        el('demo-decoy-label').textContent = decoyPin; el('new-decoy-input').value = '';
+        showToast('Decoy PIN updated');
+      });
+
+      el('autolock-select').value = String(autoLockSec);
+      el('autolock-select').addEventListener('change', function () {
+        autoLockSec = parseInt(el('autolock-select').value, 10) || 0;
+        safeSet(KEYS.autoLock, String(autoLockSec)); resetAutoLockTimer();
+        showToast(autoLockSec > 0 ? 'Auto-Lock: ' + autoLockSec + 's' : 'Auto-Lock Off');
+      });
+
+      el('intruder-toggle').checked = intruderEnabled;
+      el('intruder-toggle').addEventListener('change', function () {
+        intruderEnabled = el('intruder-toggle').checked;
+        safeSet(KEYS.intruderEnabled, String(intruderEnabled));
+        showToast(intruderEnabled ? 'Intruder Selfie On' : 'Intruder Selfie Off');
+      });
+
+      el('test-camera-btn').addEventListener('click', async function () {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('Camera API unavailable'); return; }
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          showToast('Camera permission granted!');
+        } catch (e) { showToast('Camera permission denied/unavailable'); }
+      });
+
+      function openIntruderLogs() {
+        loadIntruderLogs();
+        renderIntruderLogs();
+        openModal('intruder-logs-modal');
+      }
+      el('view-intruder-banner-btn').addEventListener('click', openIntruderLogs);
+      el('open-intruder-logs-btn').addEventListener('click', openIntruderLogs);
+      el('close-intruder-modal-btn').addEventListener('click', function () { closeModal('intruder-logs-modal'); });
+      el('intruder-logs-modal').addEventListener('click', function (e) { if (e.target === el('intruder-logs-modal')) closeModal('intruder-logs-modal'); });
+
+      el('mark-logs-read-btn').addEventListener('click', function () {
+        intruderLogs = intruderLogs.map(function (l) { return Object.assign({}, l, { read: true }); });
+        saveIntruderLogs(); renderIntruderLogs(); showToast('Marked as Read');
+      });
+
+      el('clear-intruder-logs-btn').addEventListener('click', function () {
+        intruderLogs = []; saveIntruderLogs(); renderIntruderLogs(); showToast('Logs Cleared');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeModal('add-modal');
+          closeModal('intruder-logs-modal');
+          closeModal('note-editor-modal');
+          closeModal('rename-modal');
+          el('lightbox-modal').classList.add('hidden');
+        }
+      });
+
+      // BOOT
+      el('demo-pin-label').textContent = masterPin;
+      el('demo-decoy-label').textContent = decoyPin;
+      applyLogoEverywhere();
+      loadItems();
+      loadIntruderLogs();
+      updateIntruderUI();
+      updateGenerator();
+      applyWallpaper();
+      startAutoLockLoop();
+
+      initPhotoDb().then(async function () {
+        const dbPhotos = await dbGetAllPhotos();
+        if (Array.isArray(dbPhotos)) {
+          storedPhotos = dbPhotos.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        }
+        renderPhotosGrid();
+      });
+    })();
+  </script>
+</body>
+</html>
